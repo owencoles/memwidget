@@ -1,0 +1,8 @@
+# built binaries and scratch artifacts
+MemWidget
+snapshot.png
+dbg
+dragtest
+t2
+snap_debug
+*.o
