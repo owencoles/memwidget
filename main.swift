@@ -272,7 +272,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     var timer: Timer?
     var keepOnTop = false
 
-    let desktopLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(CGWindowLevelKey(rawValue: 2)!)))
+    // Desktop-widget band: above the Finder desktop window (-2147483603, which
+    // eats all clicks at lower levels) but below normal app windows (0).
+    // Key 2 (-2147483623) sits BELOW Finder's desktop window = no mouse events.
+    let desktopLevel = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(CGWindowLevelKey(rawValue: 3)!)))
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let screen = (NSScreen.main ?? NSScreen.screens.first)!.frame
