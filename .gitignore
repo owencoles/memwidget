@@ -1,4 +1,5 @@
 # built binaries and scratch artifacts
+build/
 MemWidget
 snapshot.png
 dbg

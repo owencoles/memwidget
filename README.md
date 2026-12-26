@@ -27,7 +27,7 @@ Two ways.
 
 ### Prebuilt (no build)
 
-Download `MemWidget-1.1.0.zip` from the releases page, unzip it, move
+Download `MemWidget-1.1.1.zip` from the releases page, unzip it, move
 `MemWidget.app` to your Applications folder and open it once. To also start
 it at login, run `enable-autostart.sh` from the unzipped folder.
 

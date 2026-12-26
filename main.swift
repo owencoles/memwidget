@@ -55,8 +55,7 @@ func collectStats() -> MemStats {
         pageSize = Int(digits) ?? 4096
     }
 
-    var active = 0.0, inactive = 0.0, speculative = 0.0
-    var wired = 0.0, compOccupied = 0.0, purgeable = 0.0, fileBacked = 0.0, anonymous = 0.0
+    var wired = 0.0, compOccupied = 0.0, fileBacked = 0.0, anonymous = 0.0
     for line in text.split(separator: "\n") {
         let parts = line.split(separator: ":", omittingEmptySubsequences: true)
         guard parts.count == 2 else { continue }
@@ -64,12 +63,8 @@ func collectStats() -> MemStats {
         let val = Double(parts[1].trimmingCharacters(in: .whitespaces)
             .replacingOccurrences(of: ".", with: "")) ?? 0
         switch key {
-        case "Pages active": active = val
-        case "Pages inactive": inactive = val
-        case "Pages speculative": speculative = val
         case "Pages wired down": wired = val
         case "Pages occupied by compressor": compOccupied = val
-        case "Pages purgeable": purgeable = val
         case "File-backed pages": fileBacked = val
         case "Anonymous pages": anonymous = val
         default: break

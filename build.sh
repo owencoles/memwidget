@@ -6,7 +6,13 @@ cd "$(dirname "$0")"
 
 APP="$HOME/Applications/MemWidget.app"
 mkdir -p "$APP/Contents/MacOS"
-swiftc -O main.swift -o "$APP/Contents/MacOS/MemWidget"
+mkdir -p build
+# Universal binary with a macOS 13 floor so older Macs (and Intel) run it;
+# the code only uses long-standing AppKit/sysctl APIs.
+swiftc -O -target arm64-apple-macos13 main.swift -o build/MemWidget-arm64
+swiftc -O -target x86_64-apple-macos13 main.swift -o build/MemWidget-x86_64
+lipo -create build/MemWidget-arm64 build/MemWidget-x86_64 -output "$APP/Contents/MacOS/MemWidget"
+rm -rf build
 cp Info.plist "$APP/Contents/Info.plist"
 
 AGENT="$HOME/Library/LaunchAgents/app.owen.memwidget.plist"
