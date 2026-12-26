@@ -56,7 +56,7 @@ func collectStats() -> MemStats {
     }
 
     var active = 0.0, inactive = 0.0, speculative = 0.0
-    var wired = 0.0, compOccupied = 0.0, purgeable = 0.0, fileBacked = 0.0
+    var wired = 0.0, compOccupied = 0.0, purgeable = 0.0, fileBacked = 0.0, anonymous = 0.0
     for line in text.split(separator: "\n") {
         let parts = line.split(separator: ":", omittingEmptySubsequences: true)
         guard parts.count == 2 else { continue }
@@ -71,15 +71,20 @@ func collectStats() -> MemStats {
         case "Pages occupied by compressor": compOccupied = val
         case "Pages purgeable": purgeable = val
         case "File-backed pages": fileBacked = val
+        case "Anonymous pages": anonymous = val
         default: break
         }
     }
     let ps = Double(pageSize)
-    s.usedBytes = (active + inactive + speculative + wired + compOccupied) * ps
-    s.appBytes = max(0, active + inactive + speculative - purgeable) * ps
+    // Activity Monitor footer parity: Memory Used = App Memory + Wired Memory +
+    // Compressed Memory. App Memory ~ anonymous pages; Cached Files ~
+    // file-backed pages. (Counting every non-free page as "used" overcounts:
+    // AM books inactive/file-cache pages under Cached Files instead.)
+    s.appBytes = anonymous * ps
     s.wiredBytes = wired * ps
     s.compressedBytes = compOccupied * ps
     s.cachedBytes = fileBacked * ps
+    s.usedBytes = s.appBytes + s.wiredBytes + s.compressedBytes
 
     // Swap used via sysctl CLI text ("used = 142.25M")
     let sw = runCapture("/usr/sbin/sysctl", ["vm.swapusage"])
@@ -355,11 +360,11 @@ if CommandLine.arguments.contains("--snapshot") {
     let v = WidgetView(frame: NSRect(x: 0, y: 0, width: 640, height: 152))
     var s = MemStats()
     s.totalBytes = 34_359_738_368
-    s.usedBytes = 29.65 * 1_073_741_824
-    s.appBytes = 2.45 * 1_073_741_824
-    s.wiredBytes = 23.85 * 1_073_741_824
-    s.compressedBytes = 2.63 * 1_073_741_824
-    s.cachedBytes = 2.36 * 1_073_741_824
+    s.appBytes = 2.86 * 1_073_741_824
+    s.wiredBytes = 23.68 * 1_073_741_824
+    s.compressedBytes = 2.28 * 1_073_741_824
+    s.cachedBytes = 2.44 * 1_073_741_824
+    s.usedBytes = s.appBytes + s.wiredBytes + s.compressedBytes
     s.swapUsedBytes = 142.3 * 1_048_576
     s.pressureLevel = 1   // snapshot proves the chart stays green even at Warning
     v.stats = s
