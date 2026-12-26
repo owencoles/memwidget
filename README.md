@@ -23,13 +23,25 @@ permissions, nothing running except the widget itself.
 
 ## Install
 
-Requires macOS 13 or newer and the Xcode command line tools.
+Two ways.
 
+### Prebuilt (no build)
+
+Download `MemWidget-1.1.0.zip` from the releases page, unzip it, move
+`MemWidget.app` to your Applications folder and open it once. To also start
+it at login, run `enable-autostart.sh` from the unzipped folder.
+
+### From source
+
+    git clone https://github.com/owencoles/memwidget
+    cd memwidget
     ./build.sh
 
-This compiles `main.swift`, bundles it into `~/Applications/MemWidget.app`
-and installs a per-user LaunchAgent (`app.owen.memwidget`) that starts the
-widget at login and keeps it running.
+`build.sh` is the entire build: it compiles `main.swift` with `swiftc`,
+bundles the result into `~/Applications/MemWidget.app`, installs the
+per-user LaunchAgent that starts the widget at login, and launches it.
+Requires macOS 13 or newer and the Xcode command line tools. There is no
+Xcode project and no other dependencies.
 
 ## Usage
 
